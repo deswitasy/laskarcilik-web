@@ -16,14 +16,15 @@ use Barryvdh\DomPDF\Facade\Pdf;
 class CatatanController extends Controller
 {
     // Daftar catatan
+
     public function index(Request $request)
     {
         $query = CatatanPerkembangan::with(['siswa.kelas', 'user'])
-                                    ->where('id_user', Auth::id());
+            ->where('id_user', Auth::id());
 
         // Filter search
         if ($request->has('search') && $request->search != '') {
-            $query->whereHas('siswa', function($q) use ($request) {
+            $query->whereHas('siswa', function ($q) use ($request) {
                 $q->where('nama_siswa', 'like', '%' . $request->search . '%');
             });
         }
@@ -31,14 +32,22 @@ class CatatanController extends Controller
         // Filter tanggal
         if ($request->has('start_date') && $request->has('end_date')) {
             $query->whereBetween('tanggal_catat', [
-                $request->start_date, 
+                $request->start_date,
                 $request->end_date
             ]);
         }
 
+        // PENTING: Pakai paginate() untuk dashboard
         $catatan = $query->orderBy('tanggal_catat', 'desc')->paginate(10);
 
-        return view('guru.catatan.index', compact('catatan'));
+        // Data untuk grafik
+        $totalCatatan = CatatanPerkembangan::where('id_user', Auth::id())->count();
+        $totalSiswaAktif = Siswa::where('status_siswa', 'aktif')->count();
+        $catatanBulanIni = CatatanPerkembangan::where('id_user', Auth::id())
+            ->whereMonth('tanggal_catat', now()->month)
+            ->count();
+
+        return view('guru.dashboard', compact('catatan', 'totalCatatan', 'totalSiswaAktif', 'catatanBulanIni'));
     }
 
     // Daftar siswa (read only untuk guru)
@@ -58,7 +67,7 @@ class CatatanController extends Controller
     // Detail siswa untuk guru
     public function detailSiswa($id)
     {
-        $siswa = Siswa::with(['kelas', 'catatanPerkembangan' => function($q) {
+        $siswa = Siswa::with(['kelas', 'catatanPerkembangan' => function ($q) {
             $q->where('id_user', Auth::id());
         }])->findOrFail($id);
 
@@ -69,10 +78,10 @@ class CatatanController extends Controller
     public function create()
     {
         $siswa = Siswa::where('status_siswa', 'aktif')
-                      ->with('kelas')
-                      ->orderBy('nama_siswa')
-                      ->get();
-        
+            ->with('kelas')
+            ->orderBy('nama_siswa')
+            ->get();
+
         $kategori = Kategori::all();
 
         return view('guru.catatan.create', compact('siswa', 'kategori'));
@@ -100,10 +109,10 @@ class CatatanController extends Controller
 
             // Simpan detail per kategori
             $kategori = Kategori::all();
-            
+
             foreach ($kategori as $kat) {
                 $fieldName = $this->getFieldName($kat->nama_kategori);
-                
+
                 if ($request->has('deskripsi_' . $fieldName)) {
                     DetailCatatan::create([
                         'id_catatan' => $catatan->id_catatan,
@@ -116,8 +125,7 @@ class CatatanController extends Controller
             DB::commit();
 
             return redirect()->route('guru.catatan.index')
-                           ->with('success', 'Catatan berhasil disimpan!');
-
+                ->with('success', 'Catatan berhasil disimpan!');
         } catch (\Exception $e) {
             DB::rollBack();
             return back()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
@@ -128,11 +136,11 @@ class CatatanController extends Controller
     public function show($id)
     {
         $catatan = CatatanPerkembangan::with([
-            'siswa.kelas', 
+            'siswa.kelas',
             'user',
             'detailCatatan.kategori'
         ])->where('id_user', Auth::id())
-          ->findOrFail($id);
+            ->findOrFail($id);
 
         return view('guru.catatan.show', compact('catatan'));
     }
@@ -141,14 +149,14 @@ class CatatanController extends Controller
     public function edit($id)
     {
         $catatan = CatatanPerkembangan::with('detailCatatan.kategori')
-                                      ->where('id_user', Auth::id())
-                                      ->findOrFail($id);
-        
+            ->where('id_user', Auth::id())
+            ->findOrFail($id);
+
         $siswa = Siswa::where('status_siswa', 'aktif')
-                      ->with('kelas')
-                      ->orderBy('nama_siswa')
-                      ->get();
-        
+            ->with('kelas')
+            ->orderBy('nama_siswa')
+            ->get();
+
         $kategori = Kategori::all();
 
         return view('guru.catatan.edit', compact('catatan', 'siswa', 'kategori'));
@@ -167,8 +175,8 @@ class CatatanController extends Controller
             DB::beginTransaction();
 
             $catatan = CatatanPerkembangan::where('id_user', Auth::id())
-                                          ->findOrFail($id);
-            
+                ->findOrFail($id);
+
             $catatan->update([
                 'id_siswa' => $request->id_siswa,
                 'semester' => $request->semester,
@@ -180,10 +188,10 @@ class CatatanController extends Controller
 
             // Simpan detail baru
             $kategori = Kategori::all();
-            
+
             foreach ($kategori as $kat) {
                 $fieldName = $this->getFieldName($kat->nama_kategori);
-                
+
                 if ($request->has('deskripsi_' . $fieldName)) {
                     DetailCatatan::create([
                         'id_catatan' => $catatan->id_catatan,
@@ -196,8 +204,7 @@ class CatatanController extends Controller
             DB::commit();
 
             return redirect()->route('guru.catatan.index')
-                           ->with('success', 'Catatan berhasil diupdate!');
-
+                ->with('success', 'Catatan berhasil diupdate!');
         } catch (\Exception $e) {
             DB::rollBack();
             return back()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
@@ -209,14 +216,13 @@ class CatatanController extends Controller
     {
         try {
             $catatan = CatatanPerkembangan::where('id_user', Auth::id())
-                                          ->findOrFail($id);
+                ->findOrFail($id);
             $catatan->delete();
 
             return response()->json([
                 'success' => true,
                 'message' => 'Catatan berhasil dihapus!'
             ]);
-
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
@@ -233,12 +239,12 @@ class CatatanController extends Controller
             'user',
             'detailCatatan.kategori'
         ])->where('id_user', Auth::id())
-          ->findOrFail($id);
+            ->findOrFail($id);
 
         $pdf = Pdf::loadView('guru.catatan.pdf', compact('catatan'));
-        
+
         $filename = 'Laporan_' . $catatan->siswa->nama_siswa . '_' . date('Y-m-d') . '.pdf';
-        
+
         return $pdf->download($filename);
     }
 
@@ -254,4 +260,30 @@ class CatatanController extends Controller
 
         return $mapping[$kategoriName] ?? strtolower(str_replace(' ', '_', $kategoriName));
     }
+    // METHOD BARU: Index Catatan untuk halaman /guru/catatan
+public function indexCatatan(Request $request)
+{
+    $query = CatatanPerkembangan::with(['siswa.kelas', 'user'])
+        ->where('id_user', Auth::id());
+
+    // Filter search
+    if ($request->has('search') && $request->search != '') {
+        $query->whereHas('siswa', function ($q) use ($request) {
+            $q->where('nama_siswa', 'like', '%' . $request->search . '%');
+        });
+    }
+
+    // Filter tanggal
+    if ($request->has('start_date') && $request->has('end_date')) {
+        $query->whereBetween('tanggal_catat', [
+            $request->start_date,
+            $request->end_date
+        ]);
+    }
+
+    $catatan = $query->orderBy('tanggal_catat', 'desc')->paginate(10);
+
+    // Render ke view catatan/index (bukan dashboard!)
+    return view('guru.catatan.index', compact('catatan'));
+}
 }
