@@ -88,8 +88,10 @@
                 type="text" 
                 id="no_hp" 
                 name="no_hp" 
-                value="{{ old('no_hp') }}"
+                value="{{ old('no_hp', $guru->no_hp ?? '') }}"
                 placeholder="08xxxxxxxxxx"
+                oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+                maxlength="15"
             >
             @error('no_hp')
                 <span class="error-message">{{ $message }}</span>

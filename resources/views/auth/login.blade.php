@@ -18,8 +18,11 @@
         <h2 class="brand">LaskarCilik</h2>
         
        @if(session('logout'))
-  <div class="alert alert-success">{{ session('logout') }}</div>
+<div id="toast-logout" class="toast-success">
+  {{ session('logout') }}
+</div>
 @endif
+
 
         @if(session('error'))
           <div class="alert alert-error">{{ session('error') }}</div>

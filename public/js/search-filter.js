@@ -10,15 +10,6 @@ function setupLiveSearch(searchInputId, searchUrl) {
     timeout = setTimeout(() => {
       const searchTerm = this.value;
       
-      // Jika mau pakai AJAX, uncomment ini:
-      // fetch(`${searchUrl}?search=${searchTerm}`)
-      //   .then(response => response.json())
-      //   .then(data => {
-      //     // Update table body dengan data baru
-      //     updateTable(data);
-      //   });
-
-      // Untuk sekarang, biarkan form submit biasa saja
     }, 500);
   });
 }

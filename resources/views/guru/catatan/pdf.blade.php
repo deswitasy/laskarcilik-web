@@ -3,68 +3,89 @@
 @section('title', 'Laporan Perkembangan Siswa')
 
 @section('content')
-<div class="header">
-    <h1>LAPORAN PERKEMBANGAN SISWA</h1>
-    <p>TKIT Khaleefa El Rahman</p>
-</div>
+<div class="container">
 
-<div class="info-section">
-    <div class="info-row">
-        <span class="info-label">Nama Siswa</span>
-        <span class="info-value">: {{ $catatan->siswa->nama_siswa }}</span>
+    <div class="header">
+        <h1>LAPORAN PERKEMBANGAN SISWA</h1>
+        <p>TKIT Khaleefa El Rahman</p>
     </div>
-    <div class="info-row">
-        <span class="info-label">Kelas</span>
-        <span class="info-value">: {{ $catatan->siswa->kelas->nama_kelas }}</span>
-    </div>
-    <div class="info-row">
-        <span class="info-label">Semester</span>
-        <span class="info-value">: {{ $catatan->semester }}</span>
-    </div>
-    <div class="info-row">
-        <span class="info-label">Tahun Ajaran</span>
-        <span class="info-value">: {{ $catatan->tahun_ajaran }}</span>
-    </div>
-    <div class="info-row">
-        <span class="info-label">Tanggal Pencatatan</span>
-        <span class="info-value">: {{ \Carbon\Carbon::parse($catatan->tanggal_catat)->format('d F Y') }}</span>
-    </div>
-    <div class="info-row">
-        <span class="info-label">Guru Pencatat</span>
-        <span class="info-value">: {{ $catatan->user->nama_user }}</span>
-    </div>
-</div>
 
-<table>
-    <thead>
-        <tr>
-            <th style="width: 5%;">No</th>
-            <th style="width: 30%;">Aspek Penilaian</th>
-            <th style="width: 65%;">Deskripsi Perkembangan</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach($catatan->detailCatatan as $index => $detail)
-        <tr>
-            <td style="text-align: center;">{{ $index + 1 }}</td>
-            <td style="font-weight: bold;">{{ $detail->kategori->nama_kategori }}</td>
-            <td style="text-align: justify;">{{ $detail->deskripsi }}</td>
-        </tr>
-        @endforeach
-    </tbody>
-</table>
-
-<div class="signature">
-    <p>Bandung, {{ \Carbon\Carbon::now()->format('d F Y') }}</p>
-    <p style="margin-top: 10px;">Guru Pencatat,</p>
-    <div style="height: 60px;"></div>
-    <div class="signature-line">
-        <strong>{{ $catatan->user->nama_user }}</strong>
+    <div class="info-section">
+        <div class="info-row"><strong>Nama Siswa</strong>: {{ $catatan->siswa->nama_siswa }}</div>
+        <div class="info-row"><strong>Kelas</strong>: {{ $catatan->siswa->kelas->nama_kelas }}</div>
+        <div class="info-row"><strong>Semester</strong>: <span class="badge">Semester {{ $catatan->semester }}</span></div>
+        <div class="info-row"><strong>Tahun Ajaran</strong>: {{ $catatan->tahun_ajaran }}</div>
+        <div class="info-row"><strong>Tanggal</strong>: {{ \Carbon\Carbon::parse($catatan->tanggal_catat)->translatedFormat('d F Y') }}</div>
+        <div class="info-row"><strong>Guru</strong>: {{ $catatan->user->nama_user }}</div>
     </div>
-</div>
 
-<div class="footer">
-    <p>Dokumen ini dibuat secara otomatis oleh Sistem Laskar Cilik</p>
-    <p>Dicetak pada: {{ \Carbon\Carbon::now()->format('d F Y, H:i:s') }} WIB</p>
+    <div class="section-title">PENILAIAN PERKEMBANGAN</div>
+
+    <table>
+        <thead>
+            <tr>
+                <th width="5%">No</th>
+                <th width="25%">Aspek Penilaian</th>
+                <th width="70%">Deskripsi</th>
+            </tr>
+        </thead>
+        <tbody>
+            @forelse($catatan->detailCatatan as $detail)
+                <tr>
+                    <td align="center">{{ $loop->iteration }}</td>
+                    <td><strong>{{ $detail->kategori->nama_kategori }}</strong></td>
+                    <td class="deskripsi-cell">{{ $detail->deskripsi }}</td>
+                </tr>
+            @empty
+                <tr>
+                    <td colspan="3" align="center" style="color:#999;">Tidak ada data penilaian</td>
+                </tr>
+            @endforelse
+        </tbody>
+    </table>
+
+   @if($catatan->foto && $catatan->foto->count())
+    <div class="page-break"></div>
+
+    @foreach($catatan->foto as $foto)
+        <div class="lampiran-wrapper">
+
+            <div class="lampiran-title">
+                LAMPIRAN DOKUMENTASI KEGIATAN
+            </div>
+
+            <div class="foto-frame">
+                <img src="{{ public_path('storage/' . $foto->file_path) }}">
+
+                <div class="foto-nama">
+                    {{ basename($foto->file_path) }}
+                </div>
+
+                @if($foto->keterangan)
+                    <div class="foto-keterangan">
+                        {{ $foto->keterangan }}
+                    </div>
+                @endif
+            </div>
+
+        </div>
+    @endforeach
+@endif
+
+    <div class="signature">
+        <div class="signature-box">
+            Bandung, {{ now()->translatedFormat('d F Y') }}
+        </div>
+        <div class="signature-box">
+            Guru Pencatat<br><br><br>
+            <strong>{{ $catatan->user->nama_user }}</strong>
+        </div>
+    </div>
+
+    <div class="footer">
+        Dicetak pada {{ now()->translatedFormat('d F Y, H:i:s') }} WIB<br>
+        <em>Dokumen resmi laporan perkembangan siswa</em>
+    </div>
+
 </div>
 @endsection

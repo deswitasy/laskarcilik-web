@@ -84,16 +84,14 @@
                         <a href="{{ route('admin.siswa.edit', $s->id_siswa) }}" class="btn btn-edit">
                             ✏️ Edit
                         </a>
-                       <button
-    type="button"
-    class="btn btn-delete btn-delete-siswa"
-    data-url="{{ route('admin.siswa.destroy', $s->id_siswa) }}"
-    data-nama="{{ $s->nama_siswa }}"
->
-    🗑️ Hapus
-</button>
-
-
+                        <button
+                            type="button"
+                            class="btn btn-delete btn-delete-siswa"
+                            data-url="{{ route('admin.siswa.destroy', $s->id_siswa) }}"
+                            data-nama="{{ $s->nama_siswa }}"
+                        >
+                            🗑️ Hapus
+                        </button>
                     </div>
                 </td>
             </tr>
@@ -116,31 +114,40 @@
 
 @push('scripts')
 <script>
-    function confirmDelete(url, nama) {
-        if (confirm('Apakah Anda yakin ingin menghapus data siswa "' + nama + '"?')) {
+// Event listener untuk tombol hapus siswa
+document.querySelectorAll('.btn-delete-siswa').forEach(button => {
+    button.addEventListener('click', function(e) {
+        e.preventDefault();
+        
+        const url = this.getAttribute('data-url');
+        const nama = this.getAttribute('data-nama');
+        
+        if (confirm(`Apakah Anda yakin ingin menghapus data siswa "${nama}"?`)) {
             fetch(url, {
-                    method: 'DELETE',
-                    headers: {
-                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
-                        'Accept': 'application/json',
-                    }
-                })
-                .then(response => response.json())
-                .then(data => {
-                    if (data.success) {
-                        alert(data.message);
-                        location.reload();
-                    } else {
-                        alert('Gagal menghapus: ' + data.message);
-                    }
-                })
-                .catch(error => {
-                    alert('Terjadi kesalahan: ' + error);
-                });
+                method: 'DELETE',
+                headers: {
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(data.message || 'Data berhasil dihapus!');
+                    location.reload();
+                } else {
+                    alert('Gagal menghapus: ' + (data.message || 'Terjadi kesalahan'));
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Terjadi kesalahan: ' + error.message);
+            });
         }
-    }
+    });
+});
 </script>
-
 @endpush
 
 @push('styles')

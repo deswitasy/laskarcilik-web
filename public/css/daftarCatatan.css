@@ -9,7 +9,6 @@ body {
   background-color: #f5f5f5;
 }
 
-/* ===== SIDEBAR STYLES ===== */
 .sidebar {
   position: fixed;
   left: 0;
@@ -23,10 +22,7 @@ body {
   z-index: 1000;
 }
 
-/* When sidebar is closed, move it off-screen */
-.sidebar.closed {
-  transform: translateX(-100%);
-}
+
 
 .sidebar-header h2 {
   font-size: 24px;
@@ -81,7 +77,6 @@ body {
   color: #999;
 }
 
-/* ===== CLOSE BUTTON (Inside Sidebar) ===== */
 .sidebar-close-btn {
   position: absolute;
   bottom: 100px;
@@ -107,8 +102,6 @@ body {
   transform: translateX(-50%) scale(1.1);
 }
 
-/* ===== TAB BUTTON (Shows when sidebar is closed) ===== */
-/* This is the "bookmark tab" that appears on the left edge */
 .sidebar-tab {
   position: fixed;
   left: 0;
@@ -133,13 +126,12 @@ body {
   box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.2);
 }
 
-/* When sidebar is closed, show the tab */
 .sidebar.closed ~ .sidebar-tab {
-  transform: translateY(-50%) translateX(0); /* Slide in */
+  transform: translateY(-50%) translateX(0);
 }
 
 .sidebar-tab:hover {
-  transform: translateY(-50%) translateX(5px); /* Slide out a bit more on hover */
+  transform: translateY(-50%) translateX(5px); 
   box-shadow: 3px 3px 15px rgba(0, 0, 0, 0.3);
 }
 
@@ -148,7 +140,6 @@ body {
   margin-bottom: 5px;
 }
 
-/* ===== MAIN CONTENT  ===== */
 .main-content {
   margin-left: 240px;
   padding: 30px;
@@ -161,7 +152,6 @@ body {
   margin-left: 0;
 }
 
-/* ===== HEADER SECTION ===== */
 .header {
   display: flex;
   justify-content: space-between;
@@ -198,14 +188,12 @@ body {
   background-color: #c82333;
 }
 
-/* ===== CONTENT CONTAINER ===== */
 .content-container {
   background: linear-gradient(135deg, #b3e5fc 0%, #81d4fa 100%);
   padding: 30px;
   border-radius: 10px;
 }
 
-/* ===== CONTROLS SECTION ===== */
 .controls {
   display: flex;
   justify-content: space-between;
@@ -284,7 +272,6 @@ body {
   width: 200px;
 }
 
-/* ===== TABLE STYLES ===== */
 .table-container {
   background-color: white;
   border-radius: 10px;
@@ -320,7 +307,6 @@ tbody tr:hover {
   background-color: #f5f5f5;
 }
 
-/* ===== ACTION BUTTONS IN TABLE ===== */
 .action-buttons {
   display: flex;
   gap: 8px;
@@ -358,7 +344,6 @@ tbody tr:hover {
   transform: translateY(-1px);
 }
 
-/* ===== RESPONSIVE DESIGN ===== */
 @media (max-width: 768px) {
   .sidebar {
     width: 200px;

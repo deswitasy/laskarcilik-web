@@ -21,7 +21,6 @@ function validateForm(formId) {
   return isValid;
 }
 
-// Reset error styling
 document.addEventListener('DOMContentLoaded', function() {
   const inputs = document.querySelectorAll('input, select, textarea');
   

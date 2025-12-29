@@ -66,3 +66,25 @@
     </div>
 </div>
 @endsection
+@push('styles')
+<style>
+    .badge {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        width: fit-content;
+    }
+
+    .badge-success {
+        background: #275CB4;
+        color: white;
+    }
+
+    .badge-secondary {
+        background: #FF6B6B;
+        color: white;
+    }
+</style>
+@endpush

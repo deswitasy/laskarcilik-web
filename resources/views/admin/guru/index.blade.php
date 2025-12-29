@@ -73,16 +73,14 @@
                         <a href="{{ route('admin.guru.edit', $g->id_user) }}" class="btn btn-edit">
                             ✏️ Edit
                         </a>
-                        <button
+                        <!-- <button
                             type="button"
                             class="btn btn-delete btn-delete-siswa"
                             data-url="{{ route('admin.guru.destroy', $g) }}"
 
                             data-nama="{{ $g->nama_user }}">
                             🗑️ Hapus
-                        </button>
-
-
+                        </button> -->
                     </div>
                 </td>
             </tr>

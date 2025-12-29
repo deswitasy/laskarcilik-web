@@ -13,12 +13,14 @@
     <link rel="stylesheet" href="{{ asset('css/tambah.css') }}">
     <link rel="stylesheet" href="{{ asset('css/detail.css') }}">
     <link rel="stylesheet" href="{{ asset('css/navbar.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/sidebar.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/dashboard_guru.css') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     @stack('styles')
 </head>
 
 <body>
-    <div class="container">
+    <div class="app-wrapper">
         <!-- Sidebar -->
         @include('components.sidebar', ['role' => 'guru'])
 
@@ -74,6 +76,7 @@
 
     <!-- Scripts -->
     <script src="{{ asset('js/daftarCatatan.js') }}"></script>
+    <script src="{{ asset('js/sidebar.js') }}"></script>
     @stack('scripts')
 </body>
 

@@ -1,208 +1,200 @@
-@extends('layouts.pdf')
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>@yield('title', 'PDF')</title>
 
-@section('title', 'Laporan Perkembangan Siswa')
+    <style>
+        @page {
+            margin: 25px 30px;
+        }
 
-@section('content')
-<div class="header">
-    <h1>LAPORAN PERKEMBANGAN SISWA</h1>
-    <p>TKIT Khaleefa El Rahman</p>
-</div>
+        * {
+            box-sizing: border-box;
+        }
 
-<div class="info-section">
-    <div class="info-row">
-        <span class="info-label">Nama Siswa</span>
-        <span class="info-value">: {{ $catatan->siswa->nama_siswa }}</span>
-    </div>
-    <div class="info-row">
-        <span class="info-label">Kelas</span>
-        <span class="info-value">: {{ $catatan->siswa->kelas->nama_kelas }}</span>
-    </div>
-    <div class="info-row">
-        <span class="info-label">Semester</span>
-        <span class="info-value">: {{ $catatan->semester }}</span>
-    </div>
-    <div class="info-row">
-        <span class="info-label">Tahun Ajaran</span>
-        <span class="info-value">: {{ $catatan->tahun_ajaran }}</span>
-    </div>
-    <div class="info-row">
-        <span class="info-label">Tanggal Pencatatan</span>
-        <span class="info-value">: {{ \Carbon\Carbon::parse($catatan->tanggal_catat)->format('d F Y') }}</span>
-    </div>
-    <div class="info-row">
-        <span class="info-label">Guru Pencatat</span>
-        <span class="info-value">: {{ $catatan->user->nama_user }}</span>
-    </div>
-</div>
+        body {
+            font-family: 'DejaVu Sans', sans-serif;
+            font-size: 12px;
+            color: #333;
+            line-height: 1.7;
+        }
 
-<table>
-    <thead>
-        <tr>
-            <th style="width: 5%;">No</th>
-            <th style="width: 30%;">Aspek Penilaian</th>
-            <th style="width: 65%;">Deskripsi Perkembangan</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach($catatan->detailCatatan as $index => $detail)
-        <tr>
-            <td style="text-align: center;">{{ $index + 1 }}</td>
-            <td style="font-weight: bold;">{{ $detail->kategori->nama_kategori }}</td>
-            <td style="text-align: justify;">{{ $detail->deskripsi }}</td>
-        </tr>
-        @endforeach
-    </tbody>
-</table>
-
-<div class="signature">
-    <p>Bandung, {{ \Carbon\Carbon::now()->format('d F Y') }}</p>
-    <p style="margin-top: 10px;">Guru Pencatat,</p>
-    <div style="height: 60px;"></div>
-    <div class="signature-line">
-        <strong>{{ $catatan->user->nama_user }}</strong>
-    </div>
-</div>
-
-<div class="footer">
-    <p>Dokumen ini dibuat secara otomatis oleh Sistem Laskar Cilik</p>
-    <p>Dicetak pada: {{ \Carbon\Carbon::now()->format('d F Y, H:i:s') }} WIB</p>
-</div>
-@endsection
-
-
-<!-- ===================================== -->
-<!-- FILE: resources/views/guru/catatan/index.blade.php -->
-<!-- Sama dengan dashboard, jadi bisa dihapus atau di-redirect -->
-<!-- ===================================== -->
-@extends('layouts.guru')
-
-@section('title', 'Daftar Catatan')
-@section('page-title', 'Daftar Catatan Perkembangan')
-
-@section('content')
-<!-- Controls -->
-<div class="controls">
-    <a href="{{ route('guru.catatan.create') }}" class="add-button">
-        ➕ Tambah Catatan
-    </a>
-
-    <div class="filter-section">
-        <form method="GET" action="{{ route('guru.catatan.index') }}">
-            <input 
-                type="date" 
-                name="start_date" 
-                class="date-input" 
-                value="{{ request('start_date') }}"
-            >
-            <span>-</span>
-            <input 
-                type="date" 
-                name="end_date" 
-                class="date-input" 
-                value="{{ request('end_date') }}"
-            >
-            <button type="submit" class="filter-button">
-                <span>🔍</span> Filter
-            </button>
-            
-            @if(request()->hasAny(['search', 'start_date', 'end_date']))
-                <a href="{{ route('guru.catatan.index') }}" class="clear-filter-button">
-                    Clear Filter
-                </a>
-            @endif
-
-            <input 
-                type="text" 
-                name="search" 
-                class="search-input" 
-                placeholder="🔍 Cari nama siswa..." 
-                value="{{ request('search') }}"
-            >
-        </form>
-    </div>
-</div>
-
-<!-- Table -->
-<div class="table-container">
-    <table>
-        <thead>
-            <tr>
-                <th>No</th>
-                <th>Nama Siswa</th>
-                <th>Kelas</th>
-                <th>Semester</th>
-                <th>Tahun Ajaran</th>
-                <th>Tanggal Pencatatan</th>
-                <th>Aksi</th>
-            </tr>
-        </thead>
-        <tbody>
-            @forelse($catatan as $index => $c)
-            <tr>
-                <td>{{ $catatan->firstItem() + $index }}</td>
-                <td>{{ $c->siswa->nama_siswa }}</td>
-                <td>{{ $c->siswa->kelas->nama_kelas }}</td>
-                <td>{{ $c->semester }}</td>
-                <td>{{ $c->tahun_ajaran }}</td>
-                <td>{{ \Carbon\Carbon::parse($c->tanggal_catat)->format('d-m-Y') }}</td>
-                <td>
-                    <div class="action-buttons">
-                        <a href="{{ route('guru.catatan.show', $c->id_catatan) }}" class="btn btn-detail">
-                            ⓘ Detail
-                        </a>
-                        <a href="{{ route('guru.catatan.edit', $c->id_catatan) }}" class="btn btn-edit">
-                            ✏️ Edit
-                        </a>
-                        <button
-                            class="btn btn-delete"
-                            data-url="{{ route('guru.catatan.destroy', $c->id_catatan) }}"
-                            data-name="{{ $c->siswa->nama_siswa }}">
-                            🗑️ Hapus
-                        </button>
-                    </div>
-                </td>
-            </tr>
-            @empty
-            <tr>
-                <td colspan="7" style="text-align: center; padding: 30px; color: #999;">
-                    Belum ada catatan yang dibuat
-                </td>
-            </tr>
-            @endforelse
-        </tbody>
-    </table>
-</div>
-
-<!-- Pagination -->
-<div class="pagination">
-    {{ $catatan->links() }}
-</div>
-@endsection
-
-@push('scripts')
-<script>
-function confirmDelete(url, nama) {
-    if (confirm(`Apakah Anda yakin ingin menghapus catatan untuk "${nama}"?`)) {
-        fetch(url, {
-            method: 'DELETE',
-            headers: {
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
-                'Accept': 'application/json',
-            }
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                alert(data.message);
-                location.reload();
-            } else {
-                alert('Gagal menghapus: ' + data.message);
-            }
-        })
-        .catch(error => {
-            alert('Terjadi kesalahan: ' + error);
-        });
+        .page-break {
+        page-break-before: always;
     }
-}
-</script>
-@endpush
+        .container {
+            width: 100%;
+        }
+
+        /* ================= HEADER ================= */
+        .header {
+            background: #C44569;
+            color: #fff;
+            padding: 14px 20px;
+            text-align: center;
+            border-radius: 6px;
+            margin-bottom: 18px;
+        }
+
+        .header h1 {
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+
+        .header p {
+            font-size: 13px;
+        }
+
+        /* ================= INFO SISWA ================= */
+        .info-section {
+            background: #fff;
+            border: 1px solid #ddd;
+            padding: 12px 16px;
+            margin-bottom: 20px;
+            border-radius: 6px;
+        }
+
+        .info-row {
+            display: inline-block;
+            width: 48%;
+            padding: 6px 0;
+            font-size: 11.5px;
+            vertical-align: top;
+        }
+
+        .info-row strong {
+            display: inline-block;
+            width: 120px;
+            color: #C44569;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #667EEA;
+            color: #fff;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: bold;
+        }
+
+        /* ================= SECTION TITLE ================= */
+        .section-title {
+            background: #44A08D;
+            color: #fff;
+            padding: 8px 14px;
+            margin: 25px 0 12px 0;
+            border-radius: 5px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        /* ================= TABLE ================= */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        table th {
+            padding: 8px;
+            font-size: 11px;
+            background: #667EEA;
+            color: #fff;
+            border: 1px solid #667EEA;
+            text-align: left;
+        }
+
+        table td {
+            padding: 10px;
+            font-size: 11.5px;
+            border: 1px solid #ddd;
+            vertical-align: top;
+        }
+
+        table tbody tr:nth-child(even) {
+            background: #F7F9FF;
+        }
+
+        .deskripsi-cell {
+            line-height: 1.8;
+            text-align: justify;
+        }
+
+        /* ================= LAMPIRAN FOTO ================= */
+        .lampiran-wrapper {
+        page-break-inside: avoid;
+        text-align: center;
+        margin-top: 20px;
+    }
+
+    .lampiran-title {
+        font-size: 14px;
+        font-weight: bold;
+        margin-bottom: 12px;
+        padding-bottom: 6px;
+        border-bottom: 2px solid #4CAF50;
+        color: #2E7D32;
+    }
+
+    .foto-frame {
+        border: 1px solid #ccc;
+        padding: 12px;
+        display: inline-block;
+        background: #fff;
+    }
+
+    .foto-frame img {
+        max-height: 480px;   /* KUNCI UTAMA */
+        max-width: 100%;
+        width: auto;
+        height: auto;
+        object-fit: contain;
+        display: block;
+        margin: 0 auto;
+    }
+
+    .foto-nama {
+        margin-top: 8px;
+        font-size: 10px;
+        font-weight: bold;
+    }
+
+    .foto-keterangan {
+        font-size: 10px;
+        font-style: italic;
+        color: #555;
+        margin-top: 3px;
+    }
+        /* ================= SIGNATURE ================= */
+        .signature {
+            margin-top: 40px;
+            width: 100%;
+            display: table;
+        }
+
+        .signature-box {
+            display: table-cell;
+            width: 50%;
+            text-align: center;
+            font-size: 11px;
+        }
+
+        /* ================= FOOTER ================= */
+        .footer {
+            margin-top: 40px;
+            padding-top: 10px;
+            border-top: 1px solid #ccc;
+            font-size: 10px;
+            text-align: center;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+
+@yield('content')
+
+</body>
+</html>

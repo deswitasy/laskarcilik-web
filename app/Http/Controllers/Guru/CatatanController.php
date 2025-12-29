@@ -12,6 +12,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 use Barryvdh\DomPDF\Facade\Pdf;
+use App\Models\Foto;
+use Illuminate\Support\Facades\Storage;
 
 class CatatanController extends Controller
 {
@@ -37,7 +39,7 @@ class CatatanController extends Controller
             ]);
         }
 
-        // PENTING: Pakai paginate() untuk dashboard
+        // Pakai paginate() untuk dashboard
         $catatan = $query->orderBy('tanggal_catat', 'desc')->paginate(10);
 
         // Data untuk grafik
@@ -94,6 +96,7 @@ class CatatanController extends Controller
             'id_siswa' => 'required|exists:siswa,id_siswa',
             'semester' => 'required|integer|min:1|max:2',
             'tahun_ajaran' => 'required|string',
+            'foto.*' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
 
         try {
@@ -121,6 +124,19 @@ class CatatanController extends Controller
                     ]);
                 }
             }
+            // Simpan foto jika ada
+        if ($request->hasFile('foto')) {
+            foreach ($request->file('foto') as $file) {
+                $filename = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+                $filepath = $file->storeAs('catatan/' . $catatan->id_catatan, $filename, 'public');
+
+                Foto::create([
+                    'id_catatan' => $catatan->id_catatan,
+                    'file_path' => $filepath,
+                    'keterangan' => $request->input('keterangan_foto') ?? null
+                ]);
+            }
+        }
 
             DB::commit();
 
@@ -138,7 +154,8 @@ class CatatanController extends Controller
         $catatan = CatatanPerkembangan::with([
             'siswa.kelas',
             'user',
-            'detailCatatan.kategori'
+            'detailCatatan.kategori',
+            'foto'
         ])->where('id_user', Auth::id())
             ->findOrFail($id);
 
@@ -148,9 +165,11 @@ class CatatanController extends Controller
     // Form edit
     public function edit($id)
     {
-        $catatan = CatatanPerkembangan::with('detailCatatan.kategori')
-            ->where('id_user', Auth::id())
-            ->findOrFail($id);
+        $catatan = CatatanPerkembangan::with([
+        'detailCatatan.kategori',
+        'foto'
+    ])->where('id_user', Auth::id())
+        ->findOrFail($id);
 
         $siswa = Siswa::where('status_siswa', 'aktif')
             ->with('kelas')
@@ -169,6 +188,7 @@ class CatatanController extends Controller
             'id_siswa' => 'required|exists:siswa,id_siswa',
             'semester' => 'required|integer|min:1|max:2',
             'tahun_ajaran' => 'required|string',
+            'foto.*' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
 
         try {
@@ -200,6 +220,26 @@ class CatatanController extends Controller
                     ]);
                 }
             }
+            if ($request->has('hapus_foto')) {
+            foreach ($request->input('hapus_foto') as $id_foto) {
+                $foto = Foto::findOrFail($id_foto);
+                Storage::disk('public')->delete($foto->file_path);
+                $foto->delete();
+            }
+        }
+         // Simpan foto baru
+        if ($request->hasFile('foto')) {
+            foreach ($request->file('foto') as $file) {
+                $filename = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+                $filepath = $file->storeAs('catatan/' . $catatan->id_catatan, $filename, 'public');
+
+                Foto::create([
+                    'id_catatan' => $catatan->id_catatan,
+                    'file_path' => $filepath,
+                    'keterangan' => $request->input('keterangan_foto') ?? null
+                ]);
+            }
+        }
 
             DB::commit();
 
@@ -260,30 +300,33 @@ class CatatanController extends Controller
 
         return $mapping[$kategoriName] ?? strtolower(str_replace(' ', '_', $kategoriName));
     }
-    // METHOD BARU: Index Catatan untuk halaman /guru/catatan
+    // Index Catatan untuk halaman /guru/catatan
 public function indexCatatan(Request $request)
 {
     $query = CatatanPerkembangan::with(['siswa.kelas', 'user'])
         ->where('id_user', Auth::id());
 
-    // Filter search
-    if ($request->has('search') && $request->search != '') {
+    // Search nama siswa
+    if ($request->filled('search')) {
         $query->whereHas('siswa', function ($q) use ($request) {
             $q->where('nama_siswa', 'like', '%' . $request->search . '%');
         });
     }
 
     // Filter tanggal
-    if ($request->has('start_date') && $request->has('end_date')) {
+    if ($request->filled('start_date') && $request->filled('end_date')) {
         $query->whereBetween('tanggal_catat', [
             $request->start_date,
             $request->end_date
         ]);
     }
 
-    $catatan = $query->orderBy('tanggal_catat', 'desc')->paginate(10);
+    $catatan = $query
+        ->orderBy('tanggal_catat', 'desc')
+        ->paginate(10)
+        ->withQueryString();
 
-    // Render ke view catatan/index (bukan dashboard!)
     return view('guru.catatan.index', compact('catatan'));
 }
+
 }

@@ -78,12 +78,12 @@
                             ✏️ Edit
                         </a>
                         <button 
-    class="btn btn-delete" 
-    data-url="{{ route('guru.catatan.destroy', $c->id_catatan) }}"
-    data-name="{{ $c->siswa->nama_siswa }}">
-    🗑️ Hapus
-</button>
-
+                            type="button"
+                            class="btn btn-delete btn-delete-catatan"
+                            data-url="{{ route('guru.catatan.destroy', $c->id_catatan) }}"
+                            data-nama="{{ $c->siswa->nama_siswa }}">
+                            🗑️ Hapus
+                        </button>
                     </div>
                 </td>
             </tr>
@@ -106,28 +106,38 @@
 
 @push('scripts')
 <script>
-function confirmDelete(url, nama) {
-    if (confirm(`Apakah Anda yakin ingin menghapus catatan untuk "${nama}"?`)) {
-        fetch(url, {
-            method: 'DELETE',
-            headers: {
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
-                'Accept': 'application/json',
-            }
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                alert(data.message);
-                location.reload();
-            } else {
-                alert('Gagal menghapus: ' + data.message);
-            }
-        })
-        .catch(error => {
-            alert('Terjadi kesalahan: ' + error);
-        });
-    }
-}
+// Event listener untuk tombol hapus catatan
+document.querySelectorAll('.btn-delete-catatan').forEach(button => {
+    button.addEventListener('click', function(e) {
+        e.preventDefault();
+        
+        const url = this.getAttribute('data-url');
+        const nama = this.getAttribute('data-nama');
+        
+        if (confirm(`Apakah Anda yakin ingin menghapus catatan untuk "${nama}"?`)) {
+            fetch(url, {
+                method: 'DELETE',
+                headers: {
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(data.message || 'Catatan berhasil dihapus!');
+                    location.reload();
+                } else {
+                    alert('Gagal menghapus: ' + (data.message || 'Terjadi kesalahan'));
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Terjadi kesalahan: ' + error.message);
+            });
+        }
+    });
+});
 </script>
 @endpush

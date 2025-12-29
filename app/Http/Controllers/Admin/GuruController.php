@@ -47,7 +47,7 @@ class GuruController extends Controller
             'username' => 'required|string|max:50|unique:users,username',
             'email' => 'required|email|max:100|unique:users,email',
             'password' => 'required|string|min:6|confirmed',
-            'no_hp' => 'nullable|string|max:15',
+            'no_hp' => 'nullable|digits_between:11,15',
         ], [
             'nama_user.required' => 'Nama harus diisi',
             'username.required' => 'Username harus diisi',
@@ -57,6 +57,7 @@ class GuruController extends Controller
             'password.required' => 'Password harus diisi',
             'password.min' => 'Password minimal 6 karakter',
             'password.confirmed' => 'Konfirmasi password tidak cocok',
+            'no_hp.digits_between' => 'Nomor HP minimal 11 angka dan hanya boleh angka',
         ]);
 
         User::create([
@@ -104,7 +105,7 @@ class GuruController extends Controller
             'username' => 'required|string|max:50|unique:users,username,' . $id . ',id_user',
             'email' => 'required|email|max:100|unique:users,email,' . $id . ',id_user',
             'password' => 'nullable|string|min:6|confirmed',
-            'no_hp' => 'nullable|string|max:15',
+            'no_hp' => 'nullable|digits_between:11,15',
             'status' => 'required|in:aktif,nonaktif'
         ]);
 
@@ -132,8 +133,7 @@ class GuruController extends Controller
     {
         try {
             $guru = User::where('hak_akses', 'guru')->findOrFail($id);
-            
-            // Cek apakah guru punya catatan
+ 
             if ($guru->catatanPerkembangan()->count() > 0) {
                 return response()->json([
                     'success' => false,
